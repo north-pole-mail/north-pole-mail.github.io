@@ -173,13 +173,14 @@ const timed=(s,say,lab,at,ok,late)=>({say:`${s} 秒内${say}`,s,lab,late,now:g=>
 const find=(n,s)=>timed(s,`找到${'零一两三'[n]}个藏着的炮台`,'找炮台',g=>`${g.found}/${n}`,g=>g.found>=n,'藏的位置不会变，下局接着找。');
 const full=g=>g.towers.filter(t=>t.n==='snowman'&&t.lv===2).length;
 const kinds=g=>new Set(g.towers.map(t=>t.n)).size;
+const unbitten={say:'Dollar一口都没被咬',end:g=>g.hp===10,bad:g=>g.hp<10};
 const TASKS=[
-  [{say:'守住Dollar',end:()=>true},clear,{say:'Dollar一口都没被咬',end:g=>g.hp===10,bad:g=>g.hp<10}],
+  [{say:'守住Dollar',end:()=>true},clear,unbitten],
   [{say:'守住Dollar',end:()=>true},timed(75,'把两个雪人升到满级','满级雪人',g=>full(g)+'/2',g=>full(g)>=2,'下局先别放别的，钱都给两个雪人。'),{say:'炮塔最多放 6 座',end:g=>g.most<=6,bad:g=>g.most>6}],
   [{say:'守住Dollar',end:()=>true},clear,{say:'不放铃铛，Dollar也没被咬',end:g=>!g.bells&&g.hp===10,bad:g=>g.bells||g.hp<10}],
-  [{say:'守住Dollar',end:()=>true},find(2,60),{say:'Dollar至少剩 8 滴血',end:g=>g.hp>=8,bad:g=>g.hp<8}],
+  [{say:'守住Dollar',end:()=>true},find(2,60),unbitten],
   [{say:'守住Dollar',end:()=>true},timed(110,'打掉 10 样挡路的东西','打东西',g=>Math.min(10,g.broke)+'/10',g=>g.broke>=10,'下局开打就点挡路的东西。'),timed(75,'凑齐五种炮塔','凑炮塔',g=>kinds(g)+'/5',g=>kinds(g)>=5,'下局少升级，先把五种放齐。')],
-  [{say:'守住Dollar',end:()=>true},find(3,90),{say:'Dollar至少剩 7 滴血',end:g=>g.hp>=7,bad:g=>g.hp<7}]
+  [{say:'守住Dollar',end:()=>true},find(3,90),unbitten]
 ];
 class Game{
   constructor(L,bonus=0,rnd=Math.random){
