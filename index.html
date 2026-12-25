@@ -160,12 +160,19 @@ function rustle(len,g=.1,at=0){if(!ac||mute)return; const R=ac.sampleRate, n=R*l
 // 蜡封断开：很轻的一声"嗒"
 function tok(g=.16){if(!ac||mute)return; const t=ac.currentTime+.01, o=ac.createOscillator(), e=ac.createGain(); o.frequency.setValueAtTime(330,t); o.frequency.exponentialRampToValueAtTime(150,t+.07); e.gain.setValueAtTime(0,t); e.gain.linearRampToValueAtTime(g,t+.006); e.gain.exponentialRampToValueAtTime(.0001,t+.13); o.connect(e); e.connect(out); o.start(t); o.stop(t+.15)}
 // 五声音阶，怎么碰都不难听；挂得越高，声音越高
+// 背景音乐：点信封时先无声地开始（手机只准在点击的那一下开始播），拆完再慢慢响起来。嫌大嫌小就改 VOL
+const VOL=.15; let tune=null, vol=null, playing=false;
+function load(){if(!ac||tune)return; tune=new Audio('song.m4a'); tune.loop=true; tune.onerror=()=>tune=vol=null; vol=ac.createGain(); vol.gain.value=0; ac.createMediaElementSource(tune).connect(vol); vol.connect(out); tune.play().catch(()=>{})}
+function music(){if(!tune)return; playing=true; try{tune.currentTime=0}catch{} level(1.2)}
+function level(s=.12){if(!vol)return; vol.gain.cancelScheduledValues(ac.currentTime); vol.gain.setTargetAtTime(playing&&!mute?VOL:0,ac.currentTime,s); if(playing&&!mute&&tune.paused&&!document.hidden)tune.play().catch(()=>{})}
+// 切到别的应用、锁屏就停，回来接着放
+document.addEventListener('visibilitychange',()=>{if(!tune)return; if(document.hidden)tune.pause(); else{ac.resume(); if(!mute)tune.play().catch(()=>{})}});
 const SCALE=[523.25,587.33,659.25,783.99,880,1046.5,1174.66,1318.51,1567.98,1760,2093];
 const pitch=y=>SCALE[Math.max(0,Math.min(10,Math.round((92-y)/8)))];
 const jingle=(g,at)=>[2350,2810,3170].forEach((f,i)=>ring(f*(1+Math.random()*.02),g,at+i*.018,.32));
 // 雪橇走远：一声比一声轻
 const leave=()=>{for(let i=0;i<14;i++)jingle(.15*Math.pow(.8,i),i*.3+(i%2)*.05)};
-$('mute').onclick=()=>{mute=!mute;$('mute').setAttribute('aria-pressed',mute);if(!mute)ring(1046.5)};
+$('mute').onclick=()=>{mute=!mute;$('mute').setAttribute('aria-pressed',mute);level();if(!mute)ring(1046.5)};
 function burst(x,y,cols,n=12){if(calm)return; for(let i=0;i<n;i++){const s=document.createElement('i'), a=Math.random()*6.283, d=40+Math.random()*60; s.style.cssText=`left:${x}%;top:${y}%;background:${cols[i%cols.length]}`; $('fx').append(s);
   s.animate([{transform:'translate(-50%,-50%) scale(1.2)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d*.7}px) scale(1)`,opacity:1,offset:.45},{transform:`translate(${Math.cos(a)*d*1.2}px,${Math.sin(a)*d*.7+60}px) scale(.3)`,opacity:0}],{duration:900+Math.random()*500,easing:'cubic-bezier(.2,.7,.4,1)'}).onfinish=()=>s.remove()}}
 const again_=(e,c)=>{e.classList.remove(c);e.offsetWidth;e.classList.add(c)};
@@ -281,8 +288,8 @@ async function unwrap(E){
   show(); await Promise.race([wait(200),new Promise(f=>requestAnimationFrame(()=>requestAnimationFrame(f)))]);
 }
 $('env').onclick=async()=>{
-  if(state!=='env')return; state='opening'; wake(); $('mute').hidden=false; const E=$('env');
-  await unwrap(E); E.hidden=true;
+  if(state!=='env')return; state='opening'; wake(); load(); $('mute').hidden=false; const E=$('env');
+  await unwrap(E); E.hidden=true; music();
   const mine=saved(); const L=(mine||HIS).map(a=>add(...a,a[0]==='momoglide'?'wait fly':'wait'));
   for(const o of L){o.e.offsetWidth;o.e.classList.remove('wait');await wait(o.n==='momoglide'?1500:mine?120:420);o.e.classList.remove('fly')}
   await wait(500); $('dock').style.visibility=''; $('hint').textContent=mine?'Everything you hung is still here.':'Santa hung a few. The rest are yours!'; $('go').hidden=false; state='deco';
