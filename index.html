@@ -153,9 +153,12 @@ let ac=null, out=null, mute=false;
 function wake(){if(ac)return; try{ac=new (window.AudioContext||window.webkitAudioContext)(); const c=ac.createDynamicsCompressor(); out=ac.createGain(); out.gain.value=.5; out.connect(c); c.connect(ac.destination)}catch{ac=null}}
 function ring(f,g=.22,at=0,len=1.3){if(!ac||mute||!isFinite(f+g+at+len))return; if(ac.state==='suspended')ac.resume(); const t=ac.currentTime+at+.01;
   for(const [k,a,d] of [[1,1,1],[2.76,.32,.5],[5.4,.12,.25]]){if(f*k>15000)continue; const o=ac.createOscillator(), e=ac.createGain(); o.frequency.value=f*k; e.gain.setValueAtTime(0,t); e.gain.linearRampToValueAtTime(g*a,t+.006); e.gain.exponentialRampToValueAtTime(.0001,t+len*d); o.connect(e); e.connect(out); o.start(t); o.stop(t+len*d+.05)}}
-// 纸的窸窣声：一小段断断续续的噪音
-function rustle(len,f,g=.3,at=0){if(!ac||mute)return; const n=ac.sampleRate*len|0, b=ac.createBuffer(1,n,ac.sampleRate), d=b.getChannelData(0); let v=0; for(let i=0;i<n;i++){if(i%110===0)v=Math.random()**3; d[i]=(Math.random()*2-1)*v*Math.sin(Math.PI*i/n)}
-  const o=ac.createBufferSource(), p=ac.createBiquadFilter(), e=ac.createGain(); o.buffer=b; p.type='bandpass'; p.frequency.value=f; p.Q.value=.7; e.gain.value=g; o.connect(p); p.connect(e); e.connect(out); o.start(ac.currentTime+at)}
+// 纸轻轻滑过的声音：闷一点的底噪，音量慢慢起伏，没有突然的跳变
+function rustle(len,g=.1,at=0){if(!ac||mute)return; const R=ac.sampleRate, n=R*len|0, b=ac.createBuffer(1,n,R), d=b.getChannelData(0), h=R*.045|0; let y=0, p=.5, q=Math.random();
+  for(let i=0;i<n;i++){const k=i%h/h; if(i&&i%h===0){p=q;q=.35+Math.random()*.65} y+=.12*(Math.random()*2-1-y); d[i]=y*3*(p+(q-p)*(1-Math.cos(Math.PI*k))/2)*Math.sin(Math.PI*i/n)**2}
+  const o=ac.createBufferSource(), l=ac.createBiquadFilter(), c=ac.createBiquadFilter(), e=ac.createGain(); o.buffer=b; l.type='lowpass'; l.frequency.value=1500; l.Q.value=.3; c.type='highpass'; c.frequency.value=260; c.Q.value=.3; e.gain.value=g; o.connect(l); l.connect(c); c.connect(e); e.connect(out); o.start(ac.currentTime+at)}
+// 蜡封断开：很轻的一声"嗒"
+function tok(g=.16){if(!ac||mute)return; const t=ac.currentTime+.01, o=ac.createOscillator(), e=ac.createGain(); o.frequency.setValueAtTime(330,t); o.frequency.exponentialRampToValueAtTime(150,t+.07); e.gain.setValueAtTime(0,t); e.gain.linearRampToValueAtTime(g,t+.006); e.gain.exponentialRampToValueAtTime(.0001,t+.13); o.connect(e); e.connect(out); o.start(t); o.stop(t+.15)}
 // 五声音阶，怎么碰都不难听；挂得越高，声音越高
 const SCALE=[523.25,587.33,659.25,783.99,880,1046.5,1174.66,1318.51,1567.98,1760,2093];
 const pitch=y=>SCALE[Math.max(0,Math.min(10,Math.round((92-y)/8)))];
@@ -259,20 +262,20 @@ async function unwrap(E){
   q('em').style.opacity=0; const seal=q('.seal'), half=seal.cloneNode(); seal.after(half);
   await go(seal,[{transform:'translateY(-50%)'},{transform:'translateY(-50%) scale(.9)'}],130); half.style.transform='translateY(-50%) scale(.9)';
   seal.style.clipPath='polygon(0 0,56% 0,47% 16%,57% 33%,45% 50%,55% 68%,46% 84%,52% 100%,0 100%)'; half.style.clipPath='polygon(56% 0,100% 0,100% 100%,52% 100%,46% 84%,55% 68%,45% 50%,57% 33%,47% 16%)';
-  rustle(.09,2600,1.6); rustle(.16,700,1.2);
+  tok(); rustle(.22,.08);
   for(let i=0;i<12;i++){const c=document.createElement('span'), z=3+Math.random()*6, a=Math.random()*6.28, d=ew*(.08+Math.random()*.14); c.className='wax'; c.style.cssText=`width:${z}px;height:${z*.8}px`; E.append(c);
     go(c,[{transform:'none',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d*.6-ew*.05}px) rotate(${a*90}deg)`,opacity:1,offset:.35,easing:'ease-in'},{transform:`translate(${Math.cos(a)*d*1.5}px,${ew*.5}px) rotate(${a*200}deg)`,opacity:0}],900,'ease-out').then(()=>c.remove())}
   const P='translateY(-50%) scale(.9)'; const fall=(e,x)=>go(e,[{transform:P,opacity:1},{transform:`translate(${x*.35}px,-58%) rotate(${x*.16}deg) scale(1)`,opacity:1,offset:.35,easing:'ease-in'},{transform:`translate(${x}px,130%) rotate(${x*.7}deg)`,opacity:0}],850,'ease-out');
   fall(seal,-ew*.2); fall(half,ew*.2); await wait(330*PACE);
-  const flap=q('.flap'); rustle(.7,1500,.5); setTimeout(()=>flap.style.zIndex=1,430*PACE);
+  const flap=q('.flap'); rustle(.8,.12); setTimeout(()=>flap.style.zIndex=1,430*PACE);
   await go(flap,[{transform:'rotateX(0)',filter:'brightness(1)'},{transform:'rotateX(95deg)',filter:'brightness(.72)',offset:.5},{transform:'rotateX(188deg)',filter:'brightness(.9)',offset:.85},{transform:'rotateX(180deg)',filter:'brightness(.92)'}],900,'cubic-bezier(.45,0,.4,1)');
-  rustle(.85,2100,.45); const low=Math.max(0,ew*.99+12-innerHeight/2), up=low-ew*.67, S0=`translate(0,0) rotate(0deg) scale(${k})`, S1=`translate(0,${up}px) rotate(-1.5deg) scale(${k})`;
+  rustle(.95,.13); const low=Math.max(0,ew*.99+12-innerHeight/2), up=low-ew*.67, S0=`translate(0,0) rotate(0deg) scale(${k})`, S1=`translate(0,${up}px) rotate(-1.5deg) scale(${k})`;
   if(low)for(const c of ['.b','.f','.flap'])go(q(c),[{translate:'0 0'},{translate:`0 ${low}px`}],950,'cubic-bezier(.4,0,.2,1)');
   await go(peek,[{transform:S0},{transform:`translate(0,${up*.08}px) rotate(.6deg) scale(${k})`,offset:.2},{transform:S1}],950,'cubic-bezier(.4,0,.2,1)');
   peek.style.zIndex=7; const w=$('wrap'), ty=w.offsetTop+cw*1.4*.75-innerHeight/2, tx=w.offsetLeft+cw/2-innerWidth/2;
   for(const c of ['.b','.f','.flap'])go(q(c),[{translate:`0 ${low}px`},{translate:`0 ${innerHeight*.5+ew*1.2}px`}],800,'cubic-bezier(.6,0,.9,.6)');
   await go(peek,[{transform:S1},{transform:`translate(${tx}px,${ty}px) rotate(0deg) scale(1)`}],820,'cubic-bezier(.45,0,.2,1)');
-  await wait(260*PACE); rustle(.9,1200,.55); [2,4,5,7].forEach((n,i)=>ring(SCALE[n],.12,.45+i*.13,1.8));
+  await wait(260*PACE); rustle(1,.12); [2,4,5,7].forEach((n,i)=>ring(SCALE[n],.12,.45+i*.13,1.8));
   go(q('.out'),[{filter:'brightness(1)'},{filter:'brightness(.6)'}],520,'ease-in'); go(q('.in'),[{filter:'brightness(.5)'},{filter:'brightness(1)'}],620,'ease-out',500); go(q('.lo'),[{filter:'brightness(.55)'},{filter:'brightness(1)'}],900);
   await go(hi,[{transform:'rotateX(-179deg)'},{transform:'rotateX(9deg)',offset:.82},{transform:'rotateX(-3deg)',offset:.92},{transform:'rotateX(0deg)'}],1250,'cubic-bezier(.45,0,.35,1)');
   show(); await Promise.race([wait(200),new Promise(f=>requestAnimationFrame(()=>requestAnimationFrame(f)))]);
