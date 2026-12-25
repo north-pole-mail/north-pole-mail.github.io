@@ -122,7 +122,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-rad
  <div id="wrap"><div id="card">
   <div class="side" id="front"><div id="dusk"></div><div id="bulbs"></div><div id="orns"></div><div id="fx"></div></div>
   <div class="side" id="back">
-<p class="to">Dear 阿琳,</p><p>You’ve passed everything so far.</p><p>One challenge left. Six villains want to take over the world, and their first move is to kidnap Dollar. Please keep him safe for me.</p><p>There are eighteen diamonds in all. Find every one and you’ll see where your present is.</p><p class="sig">Santa Claus</p>
+<p class="to">Dear 阿琳,</p><p>You’ve passed everything so far.</p><p>One challenge left. Six villains want to take over the world, and their first move is to kidnap Dollar. Please keep him safe for me.</p><p>There are eighteen diamonds in all. Find every one and the present is yours.</p><p class="sig">Santa Claus</p>
   </div>
  </div></div>
  <div id="dock">
@@ -263,7 +263,7 @@ function sweep(v){
 }
 $('front').addEventListener('pointerdown',v=>{last=null;sweep(v)}); $('front').addEventListener('pointermove',sweep); $('front').addEventListener('pointerleave',()=>last=null);
 
-const SOCK=["Yes, this one!", "Your card is in this very stocking at home. The present comes after the last challenge.", "Santa"], note=$('note');
+const SOCK=["No present in here!", "Finish every challenge first. Then it’s yours.", "Santa"], note=$('note');
 function show(title,body,small,pic){note.className=title===SOCK[0]?'en':'';const i=note.querySelector('i'); i.hidden=!pic; if(pic)i.style.backgroundPosition=cell(pic);
   note.querySelector('h2').textContent=title; note.querySelector('p').textContent=body; note.querySelector('small').textContent=small; note.showModal()}
 // 三只袜子，她的卡片是从绣着红房子的那只里掏出来的

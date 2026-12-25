@@ -251,7 +251,7 @@ function ring(f,g=.22,at=0,len=1.3){if(!ac||mute||!isFinite(f+g+at+len))return; 
 const SCALE=[523.25,587.33,659.25,783.99,880,1046.5,1174.66,1318.51,1567.98,1760,2093];
 const pitch=y=>SCALE[Math.max(0,Math.min(10,Math.round((92-y)/8)))];
 const jingle=(g,at)=>[2350,2810,3170].forEach((f,i)=>ring(f*(1+Math.random()*.02),g,at+i*.018,.32));
-const GIFTS=[["点菜券", "今晚吃什么你定，谁也不许说随便。", "找Yifan兑", "tk1"], ["不讲理券", "吵架的时候拿出来，算你赢。", "就一张，省着点用", "tk2"], ["Dollar还在路上", "二月就到家了，你再等等它。", "阿琳收", "tk3"]], SOCK=["Yes, this one!", "Your card is in this very stocking at home. The present comes after the last challenge.", "Santa"], note=$('note'), opened=new Set();
+const GIFTS=[["点菜券", "今晚吃什么你定，谁也不许说随便。", "找Yifan兑", "tk1"], ["不讲理券", "吵架的时候拿出来，算你赢。", "就一张，省着点用", "tk2"], ["Dollar还在路上", "二月就到家了，你再等等它。", "阿琳收", "tk3"]], SOCK=["No present in here!", "Finish every challenge first. Then it’s yours.", "Santa"], note=$('note'), opened=new Set();
 function show(title,body,small,pic){const i=note.querySelector('i'), tk=/^tk/.test(pic); note.className=tk?pic:''; i.hidden=!pic||tk; if(!i.hidden)i.style.backgroundPosition=cell(pic);
   note.querySelector('h2').textContent=title; note.querySelector('p').textContent=body; note.querySelector('small').textContent=small; note.showModal()}
 note.onclick=v=>{if(v.target===note||v.target.closest('button'))note.close()};
@@ -442,7 +442,7 @@ async function unwrap(){
 async function home(){
   run=held=false; $('pau').innerHTML=ICON.pause; close_(); say(''); const next=S.dia.findIndex(d=>!d[0]); lv=Math.max(0,next); tint(lv); g=null; $('board').style.backgroundImage=`url(${MAPS[lv]})`; for(const i of ['gold','wv','gem','spd','pau'])$(i).style.visibility='hidden'; $('top').className='bare';
   const n=count(), got=[0,1,2].filter(i=>S.card[i]), k=await panel('保卫Dollar',n===ALL?'六个坏蛋都打跑了。':next<0?'六张图都守住了，还差几颗钻石。':'六个坏蛋想占领世界，第一步是抓走Dollar。',[...got.map(i=>GIFTS[i][0]),...(n===ALL?[S.gift?'看信':'拆礼物']:[])],
-    `<div id="maps">${LEVELS.map((l,i)=>`<button data-pick="m${i}" ${i&&!S.dia[i-1][0]?'disabled':''}><span style="background-image:url(${THUMBS[i]})">${mug(l.boss)}</span>${l.name}<div class="gems" role="img" aria-label="${S.dia[i].filter(Boolean).length}颗钻石">${gems(i)}</div></button>`).join('')}</div>${S.gift?'':`<div id="prize"><span class="pbox"><i></i><i></i></span><span>${n===ALL?'十八颗都拿到了，可以拆了。':`钻石 ${n}/${ALL}<br>集齐后可以看礼物在哪里`}</span></div>`}`,n===ALL);
+    `<div id="maps">${LEVELS.map((l,i)=>`<button data-pick="m${i}" ${i&&!S.dia[i-1][0]?'disabled':''}><span style="background-image:url(${THUMBS[i]})">${mug(l.boss)}</span>${l.name}<div class="gems" role="img" aria-label="${S.dia[i].filter(Boolean).length}颗钻石">${gems(i)}</div></button>`).join('')}</div>${S.gift?'':`<div id="prize"><span class="pbox"><i></i><i></i></span><span>${n===ALL?'十八颗都拿到了，可以拆了。':`钻石 ${n}/${ALL}<br>集齐后才能拿到礼物`}</span></div>`}`,n===ALL);
   if(typeof k==='string')return start(+k[1],true); if(k<got.length){show(...GIFTS[got[k]]);await shut(note)} else if(S.gift)await letter(); else await unwrap(); home()
 }
 async function start(i,brief){sit(); lv=i; tint(i); g=new Game(LEVELS[i],bonus[i]); fx=[]; fresh.clear(); run=held=false; $('pau').innerHTML=ICON.pause; cur=null; for(const k of ['gold','wv','gem','spd','pau'])$(k).style.visibility=''; $('top').className=''; $('board').style.backgroundImage=`url(${MAPS[i]})`; sel=null; $('pop').hidden=$('panel').hidden=true; $('boo')?.remove(); $('meet')?.remove(); bars();
